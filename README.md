@@ -1,75 +1,100 @@
-# React + TypeScript + Vite
+# Quizfoundry
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Веб-прототип редактора викторин и опросников на React и TypeScript. Редактор выбирает тему, просматривает источники, правит подготовленные вопросы и отмечает наборы готовыми к публикации. Игрок проходит набор, получает результат и может включить адаптацию сложности.
 
-Currently, two official plugins are available:
+## Запуск и проверка
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Vite выведет локальный URL приложения. Основные проверки:
+
+```bash
+npm run lint
+npm run build
+npm run preview
+```
+
+`npm run build` выполняет проверку TypeScript и создаёт production-сборку в `dist/`. `npm run preview` запускает локальный просмотр этой сборки.
+
+## Страницы и основные сценарии
+
+- `/` — редактор: темы, материалы, опросники и настройка адаптации.
+- `/topics` — каталог тем и связанные источники.
+- `/quizzes` — список наборов и редактор вопросов.
+- `/quizzes/:quizId/edit` — список с раскрытым редактором указанного набора.
+- `/play/:quizId` — прохождение опросника.
+- `/play/:quizId/result` — результат завершённого прохождения.
+
+Страницы загружаются по требованию через `React.lazy`; во время загрузки отображается индикатор.
+
+## Данные и генерация
+
+Данные прототипа хранятся в исходном коде:
+
+- `src/data/topics.ts` — три темы и демонстрационные индексы популярности.
+- `src/data/sourceLinks.ts` — каталог внешних источников, связанный с темами.
+- `src/data/seedQuizzes.ts` — восемь подготовленных наборов: пять по «Дюне», два по «Оппенгеймеру» и один по исследованию космоса. Вопросы содержат идентификатор источника, правильный вариант и уровень сложности.
+
+Кнопка «Создать опросники» **не запускает генерацию новых вопросов**. Она с задержкой показывает этап загрузки, проверяет уже имеющиеся заготовки и их привязку к источникам, затем объединяет их с сохранёнными наборами. При совпадении идентификаторов сохраняются редакторские правки и статус готовности. Поэтому повторное нажатие не создаёт новый контент. Функция находится в `src/hooks/useQuizFactory.tsx` (`retryGeneration`).
+
+Вопросы можно редактировать; корректный ответ выбирается переключателем. Правка снимает отметку готовности к публикации. Готовность — редакторский статус прототипа, реальной публикации нет.
+
+## Адаптация
+
+Адаптация управляется переключателем в секции «Опросники». При включении:
+
+1. Начальный уровень — **1 из 3**.
+2. При запуске набора его вопросы сортируются так, чтобы сначала шли вопросы, чей уровень ближе к текущему уровню игрока.
+3. После завершения всего набора уровень повышается на один, если правильны все ответы; снижается на один, если нет правильных ответов; при промежуточном результате не меняется.
+4. Уровень ограничен диапазоном 1–3. Изменённый уровень применяется к следующему запуску и виден во время игры и на экране результата.
+
+Таким образом, адаптация меняет порядок вопросов **между прохождениями**, но не подбирает следующий вопрос в зависимости от каждого ответа внутри текущего прохождения. Вопросы не добавляются и не удаляются, а для малого числа вопросов одинаковое расстояние до уровня может означать, что их порядок не изменится.
+
+Логика реализована в `src/hooks/useQuizFactory.tsx` (`beginQuiz`, `submitAnswer`). Уровни вопросов заданы в `src/data/seedQuizzes.ts`.
+
+## Хранение состояния и сброс
+
+Приложение хранит данные в `localStorage` браузера:
+
+- `quizfactory-quizzes` — вопросы, варианты ответов и статусы готовности.
+- `quizfactory-results` — история результатов прохождений (счёт, число вопросов, дата). Ответы на каждый вопрос отдельно не сохраняются.
+- `quizfactory-adaptive` — включена ли адаптация.
+- `quizfactory-difficulty` — текущий уровень адаптации.
+
+Чтение и запись находятся в `src/utils/storage.ts`. Данные доступны только в этом браузере и не синхронизируются между устройствами.
+
+Чтобы сбросить данные, откройте DevTools браузера на странице приложения и выполните в Console:
 
 ```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+[
+  "quizfactory-quizzes",
+  "quizfactory-results",
+  "quizfactory-adaptive",
+  "quizfactory-difficulty",
+].forEach((key) => localStorage.removeItem(key));
+location.reload();
 ```
+
+Будут восстановлены исходные наборы, очищена история, адаптация включена с уровнем 1.
+
+## Внешние сервисы и источники
+
+Backend, база данных, авторизация, аналитика и API генерации не подключены. Интернет-соединение требуется для внешних ресурсов:
+
+- ссылки на проверяемые материалы: Warner Bros., IMDb, Britannica, Box Office Mojo, NASA и другие источники перечислены в `src/data/sourceLinks.ts`;
+- фотографии тем и иллюстрация к вопросу загружаются с `images.unsplash.com`;
+- шрифты DM Sans и Manrope загружаются через Google Fonts в `src/style/index.css`.
+
+Ссылки открываются для самостоятельной проверки редактором. Внешние страницы и изображения могут быть недоступны; для изображения предусмотрено сообщение об ошибке и повтор загрузки. Локального резерва медиа нет.
+
+## Известные ограничения
+
+- Индексы популярности — демонстрационные значения, а не актуальные метрики или результат автоматического мониторинга трендов.
+- Список источников и вопросы заданы заранее; приложение не извлекает материалы из интернета и не генерирует новые вопросы. Источники помогают проверить факты, но не гарантируют автоматическую верификацию каждого утверждения.
+- Для «Дюны» подготовлено пять наборов. Для остальных тем в текущих данных подготовлено меньше пяти.
+- Результаты прохождения сохраняются агрегированно, без индивидуальной истории ответов и статистики по каждому вопросу.
+- Состояние хранения привязано к браузеру; очистка данных браузера удалит сохранённые правки и результаты.
+- Публикация опросников не предусмотрена.
