@@ -1,8 +1,8 @@
-import { NavLink, Link } from "react-router";
+import { NavLink } from "react-router";
 import { useQuizFactory } from "../hooks/useQuizFactory";
 import { ROUTER_PATHS } from "../constants/routes";
 import { LayoutGrid, Heart, SquareMenu } from "lucide-react";
-import { brandMarkClass } from "../style/classes";
+import { BrandLink } from "./BrandLink";
 
 export function AppSidebar() {
   const { quizzes, editorProgress } = useQuizFactory();
@@ -15,16 +15,7 @@ export function AppSidebar() {
 
   return (
     <aside className="w-64 flex-none basis-62 h-screen sticky top-0 flex flex-col px-4 py-4 bg-white border-r border-r-gray-200">
-      <Link
-        className="inline-flex items-center gap-2 bg-transparent border-0 p-0 text-2xl font-extrabold"
-        to={ROUTER_PATHS.HOME}
-      >
-        <span className={brandMarkClass}>
-          ✳
-        </span>
-        quiz
-        <span className="font-medium -ml-2">foundry</span>
-      </Link>
+      <BrandLink />
 
       <nav className="grid gap-2 mt-15">
         <NavLink className={sidebarLinkClassName} to={ROUTER_PATHS.HOME}>

@@ -1,15 +1,13 @@
 import { useEffect } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { useNavigate, useParams } from "react-router";
 import { useQuizFactory } from "../hooks/useQuizFactory";
 import { GameCard } from "../components/GameCard";
-import {
-  brandMarkClass,
-  gameScreenClass,
-  gameTopbarClass,
-} from "../style/classes";
+import { gameScreenClass, gameTopbarClass } from "../style/classes";
 import { UIButton } from "../components/ui/UIButton";
 import { ROUTER_PATHS } from "../constants/routes";
 import { X } from "lucide-react";
+import { BrandLink } from "../components/BrandLink";
+import { UnavailableCard } from "../components/UnavailableCard";
 
 export function PlayerPage() {
   const { quizId } = useParams();
@@ -35,17 +33,10 @@ export function PlayerPage() {
   if (!quiz)
     return (
       <main className={gameScreenClass}>
-        <section className="mx-auto w-[min(460px,100%)] rounded-xl border border-gray-200 bg-white p-9 text-center">
-          <h1 className="my-2 text-xl">Опросник не найден</h1>
-          <UIButton
-            isLink
-            href={ROUTER_PATHS.HOME}
-            type="default"
-            size="medium"
-          >
-            К редактору
-          </UIButton>
-        </section>
+        <UnavailableCard
+          title="Опросник не найден"
+          widthClass="w-[min(460px,100%)]"
+        />
       </main>
     );
   const question = runQuestions[playIndex];
@@ -54,14 +45,7 @@ export function PlayerPage() {
   return (
     <main className={gameScreenClass}>
       <header className={gameTopbarClass}>
-        <Link
-          className="inline-flex items-center gap-2 bg-transparent border-0 p-0 text-2xl font-extrabold"
-          to={ROUTER_PATHS.HOME}
-        >
-          <span className={brandMarkClass}>✳</span>
-          quiz
-          <span className="font-medium -ml-2">foundry</span>
-        </Link>
+        <BrandLink />
         <div className="text-sm">
           {quiz.title}
           <span className="text-gray-400"> · {quiz.subtitle}</span>
