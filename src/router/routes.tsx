@@ -29,35 +29,38 @@ function withPageFallback(element: ReactNode) {
   );
 }
 
-export const routes = createBrowserRouter([
-  {
-    element: <AppLayout />,
-    children: [
-      {
-        path: ROUTER_PATHS.HOME,
-        element: withPageFallback(<LazyEditorPage />),
-      },
-      {
-        path: ROUTER_PATHS.TOPICS,
-        element: withPageFallback(<LazyTopicsPage />),
-      },
-      {
-        path: ROUTER_PATHS.QUIZZES,
-        element: withPageFallback(<LazyQuizzesPage />),
-      },
-      {
-        path: "/quizzes/:quizId/edit",
-        element: withPageFallback(<LazyQuizzesPage />),
-      },
-    ],
-  },
-  {
-    path: ROUTER_PATHS.PLAY,
-    element: withPageFallback(<LazyPlayerPage />),
-  },
-  {
-    path: ROUTER_PATHS.RESULT,
-    element: withPageFallback(<LazyResultPage />),
-  },
-  { path: "*", element: <Navigate to={ROUTER_PATHS.HOME} replace /> },
-]);
+export const routes = createBrowserRouter(
+  [
+    {
+      element: <AppLayout />,
+      children: [
+        {
+          path: ROUTER_PATHS.HOME,
+          element: withPageFallback(<LazyEditorPage />),
+        },
+        {
+          path: ROUTER_PATHS.TOPICS,
+          element: withPageFallback(<LazyTopicsPage />),
+        },
+        {
+          path: ROUTER_PATHS.QUIZZES,
+          element: withPageFallback(<LazyQuizzesPage />),
+        },
+        {
+          path: "/quizzes/:quizId/edit",
+          element: withPageFallback(<LazyQuizzesPage />),
+        },
+      ],
+    },
+    {
+      path: ROUTER_PATHS.PLAY,
+      element: withPageFallback(<LazyPlayerPage />),
+    },
+    {
+      path: ROUTER_PATHS.RESULT,
+      element: withPageFallback(<LazyResultPage />),
+    },
+    { path: "*", element: <Navigate to={ROUTER_PATHS.HOME} replace /> },
+  ],
+  { basename: import.meta.env.BASE_URL },
+);
