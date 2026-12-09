@@ -1,10 +1,13 @@
 import { Link } from "react-router";
-import { sourceLinks } from "../data/sourceLinks";
+import { getSourcesForTopic } from "../data/sourceLinks";
+import type { TopicId } from "../types/topic";
 
-export function SourceList() {
+export function SourceList({ topicId }: { topicId: TopicId }) {
+  const topicSources = getSourcesForTopic(topicId);
+
   return (
     <div className="overflow-hidden rounded-[7px] border border-gray-200 bg-white">
-      {Object.entries(sourceLinks).map(([id, source], index) => (
+      {topicSources.map(([id, source], index) => (
         <Link
           className="flex min-h-10 items-center gap-3 border-b border-gray-200 px-3 py-3 text-inherit no-underline last:border-b-0"
           key={id}

@@ -4,6 +4,7 @@ import { useQuizFactory } from "../hooks/useQuizFactory";
 import { QuestionEditor } from "./QuestionEditor";
 import { UITag } from "./ui/UITag";
 import { UIButton } from "./ui/UIButton";
+import type { TopicId } from "../types/topic";
 
 const quizIconClasses: Record<string, string> = {
   sand: "bg-[#f4ede0] text-[#947449]",
@@ -13,8 +14,17 @@ const quizIconClasses: Record<string, string> = {
   green: "bg-[#edf3e9] text-[#628261]",
 };
 
-export function QuizList({ initialEditId }: { initialEditId?: string }) {
+export function QuizList({
+  initialEditId,
+  topicId,
+}: {
+  initialEditId?: string;
+  topicId?: TopicId;
+}) {
   const { quizzes, results, beginQuiz } = useQuizFactory();
+  const visibleQuizzes = topicId
+    ? quizzes.filter((quiz) => quiz.topicId === topicId)
+    : quizzes;
   const [editId, setEditId] = useState<string | null>(initialEditId ?? null);
   const navigate = useNavigate();
 
@@ -27,7 +37,7 @@ export function QuizList({ initialEditId }: { initialEditId?: string }) {
 
   return (
     <div className="overflow-hidden rounded-[7px] border border-gray-200 bg-white">
-      {quizzes.map((quiz) => {
+      {visibleQuizzes.map((quiz) => {
         const quizRuns = results.filter((result) => result.quizId === quiz.id);
         return (
           <article

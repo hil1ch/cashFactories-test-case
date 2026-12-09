@@ -1,7 +1,9 @@
 import type { Question } from "./question";
+import type { TopicId } from "./topic";
 
 export type Quiz = {
   id: string;
+  topicId: TopicId;
   title: string;
   subtitle: string;
   icon: string;

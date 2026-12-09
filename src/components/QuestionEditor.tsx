@@ -53,7 +53,7 @@ export function QuestionEditor({ quiz }: { quiz: Quiz }) {
                   {String.fromCharCode(65 + optionIndex)}
                 </span>
                 <input
-                  className="h-7 min-w-0 w-full rounded border border-gray-200 text-[10px]"
+                  className="h-7 min-w-0 w-full rounded border border-gray-200 px-2 text-[10px]"
                   aria-label={`Вариант ${String.fromCharCode(65 + optionIndex)}`}
                   value={option}
                   onChange={(event) =>

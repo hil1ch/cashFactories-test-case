@@ -20,7 +20,10 @@ export function TopicsPage() {
         topic={topic}
         note="Индекс и динамика — демонстрационные редакторские оценки, не live-метрики."
       />
-      <SourceSection description="Откройте первоисточник, прежде чем подтверждать факт." />
+      <SourceSection
+        description="Откройте первоисточник, прежде чем подтверждать факт."
+        topicId={topic.id}
+      />
     </PageContainer>
   );
 }

@@ -5,10 +5,12 @@ import { UITag } from "./ui/UITag";
 
 export function QuizSectionHeader({
   averageScore,
+  quizCount,
   description,
   onAdaptiveChange,
 }: {
   averageScore: number;
+  quizCount: number;
   description: string;
   onAdaptiveChange: (enabled: boolean) => void;
 }) {
@@ -18,7 +20,7 @@ export function QuizSectionHeader({
         <div className="flex items-center gap-2">
           <h2 className="mb-1 text-lg">Опросники</h2>
           <UITag variant="outlined" color="blue">
-            5
+            {quizCount}
           </UITag>
         </div>
         <p className="text-xs text-gray-400">{description}</p>
@@ -36,7 +38,7 @@ export function QuizSectionHeader({
           />
           <span className="text-gray-500">Адаптация</span>
           <Tooltip
-            title="Мы даем гарантию до 1 года на комплектующие при условии соблюдения правил эксплуатации, в магазине имеется профессиональный сервисный центр для ремонта любой сложности"
+            title="Сложность следующих игр меняется по результатам: идеальный раунд повышает её, а ноль правильных ответов — снижает. Вопросы ближе к текущему уровню показываются раньше."
             placement="top"
           >
             <div className="flex cursor-pointer items-center justify-center rounded-lg bg-blue-50 p-2 text-sm">

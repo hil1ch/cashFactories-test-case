@@ -47,10 +47,22 @@ type QuizFactoryContextValue = {
 
 const QuizFactoryContext = createContext<QuizFactoryContextValue | null>(null);
 
+function loadQuizzes(): Quiz[] {
+  const savedQuizzes = readStorage("quizfactory-quizzes", seedQuizzes);
+  const savedById = new Map(savedQuizzes.map((quiz) => [quiz.id, quiz]));
+  const seedIds = new Set(seedQuizzes.map((quiz) => quiz.id));
+
+  return [
+    ...seedQuizzes.map((quiz) => ({
+      ...quiz,
+      ...savedById.get(quiz.id),
+    })),
+    ...savedQuizzes.filter((quiz) => !seedIds.has(quiz.id)),
+  ];
+}
+
 export function QuizFactoryProvider({ children }: { children: ReactNode }) {
-  const [quizzes, setQuizzes] = useState<Quiz[]>(() =>
-    readStorage("quizfactory-quizzes", seedQuizzes),
-  );
+  const [quizzes, setQuizzes] = useState<Quiz[]>(loadQuizzes);
   const [results, setResults] = useState<QuizResult[]>(() =>
     readStorage("quizfactory-results", []),
   );
@@ -101,12 +113,18 @@ export function QuizFactoryProvider({ children }: { children: ReactNode }) {
         const generated = seedQuizzes.map((quiz) => ({
           ...quiz,
           questions: quiz.questions.map((question) => {
-            if (!sourceLinks[question.source])
+            const source = sourceLinks[question.source];
+            if (!source)
               throw new Error(`Unknown source: ${question.source}`);
+            if (source.topicId !== quiz.topicId)
+              throw new Error(
+                `Source ${question.source} does not match topic ${quiz.topicId}`,
+              );
             return question;
           }),
         }));
-        if (generated.length !== 5) throw new Error("Expected five quiz packs");
+        if (generated.length !== seedQuizzes.length)
+          throw new Error(`Expected ${seedQuizzes.length} quiz packs`);
         setQuizzes((existing) =>
           generated.map((draft) => {
             const previous = existing.find((quiz) => quiz.id === draft.id);

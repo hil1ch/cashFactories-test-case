@@ -7,7 +7,7 @@ import { QuizSectionHeader } from "../components/QuizSectionHeader";
 
 export function QuizzesPage() {
   const { quizId } = useParams();
-  const { averageScore, setAdaptive } = useQuizFactory();
+  const { quizzes, averageScore, setAdaptive } = useQuizFactory();
   return (
     <PageContainer className="pb-5.5">
       <PageIntro
@@ -18,7 +18,8 @@ export function QuizzesPage() {
       <section className="mt-7">
         <QuizSectionHeader
           averageScore={averageScore}
-          description="Пять разных форматов — одна большая тема."
+          quizCount={quizzes.length}
+          description="Все опросники по темам в одном месте."
           onAdaptiveChange={setAdaptive}
         />
         <QuizList initialEditId={quizId} />
