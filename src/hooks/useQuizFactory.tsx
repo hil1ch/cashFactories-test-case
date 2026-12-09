@@ -114,8 +114,7 @@ export function QuizFactoryProvider({ children }: { children: ReactNode }) {
           ...quiz,
           questions: quiz.questions.map((question) => {
             const source = sourceLinks[question.source];
-            if (!source)
-              throw new Error(`Unknown source: ${question.source}`);
+            if (!source) throw new Error(`Unknown source: ${question.source}`);
             if (source.topicId !== quiz.topicId)
               throw new Error(
                 `Source ${question.source} does not match topic ${quiz.topicId}`,
