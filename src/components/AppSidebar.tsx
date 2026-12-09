@@ -2,6 +2,7 @@ import { NavLink, Link } from "react-router";
 import { useQuizFactory } from "../hooks/useQuizFactory";
 import { ROUTER_PATHS } from "../constants/routes";
 import { LayoutGrid, Heart, SquareMenu } from "lucide-react";
+import { brandMarkClass } from "../style/classes";
 
 export function AppSidebar() {
   const { quizzes, editorProgress } = useQuizFactory();
@@ -18,7 +19,7 @@ export function AppSidebar() {
         className="inline-flex items-center gap-2 bg-transparent border-0 p-0 text-2xl font-extrabold"
         to={ROUTER_PATHS.HOME}
       >
-        <span className="grid place-items-center w-6 h-6 mr-0.5 rounded-lg text-base justify-center">
+        <span className={brandMarkClass}>
           ✳
         </span>
         quiz
@@ -40,7 +41,7 @@ export function AppSidebar() {
       </nav>
 
       <div className="mt-auto">
-        <div className="mx-5 py-3 px-3 border border-gray-200 rounded-lg">
+        <div className="py-3 px-3 border border-gray-200 rounded-lg">
           <div className="flex justify-between text-[8px] font-bold items-center">
             <span className="text-gray-400">ПРОГРЕСС РЕДАКТОРА</span>
             <b className="text-[10px]">{editorProgress}%</b>
